@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sewadar Attendance – Enroll Open Sewadar (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #2C3E50;
+    --navy-dark: #1A2633;
+    --green: #2E7D32;
+    --green-tint: #DDEFE0;
+    --bg: #F3F3EF;
+    --surface: #FFFFFF;
+    --text: #1F2933;
+    --text-2: #3A4450;
+    --muted: #5B6573;
+    --border: #CDD2D9;
+    --line: #DDE1E6;
+    --line-soft: #EEF0F2;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: Roboto, system-ui, sans-serif;
+    color: var(--text);
+    background: #D9DCD6;
+    display: flex; padding: 24px;
+  }
+  button { font: inherit; cursor: pointer; }
+  input, select { font: inherit; }
+
+  /* Phone frame on desktop, full screen on phones */
+  .phone {
+    width: 390px; height: 844px; margin: auto; flex-shrink: 0; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; background: var(--bg);
+    border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  }
+  @media (max-width: 500px) {
+    body { display: block; padding: 0; background: var(--bg); }
+    .phone { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+  }
+
+  /* App header */
+  .app-header { background: var(--navy); padding: 14px 16px 14px 20px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .app-title { align-self: flex-start; padding: 0; border: 0; background: transparent; text-align: left; font-size: 19px; font-weight: 700; line-height: 24px; color: #fff; }
+  .app-sub { font-size: 13px; color: #C9D3DD; }
+  .count-pill { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: #2F5D46; border: 1px solid #3E8E5E; }
+  .count-pill b { font-size: 17px; color: #fff; }
+  .count-pill span { font-size: 12px; color: #8EE0B0; }
+  .icon-btn { width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; padding: 0; }
+
+  /* Sticky form bar */
+  .form-bar { background: var(--surface); padding: 4px 16px 12px 4px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; border-bottom: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,.05); }
+  .form-bar-title { font-size: 17px; font-weight: 700; }
+  .form-bar-step { font-size: 13px; color: var(--muted); }
+  .progress { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; padding-left: 12px; }
+  .progress div { height: 4px; border-radius: 2px; background: var(--line); }
+  .progress div.on { background: var(--green); }
+
+  /* Layout */
+  .scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .form-body { padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 24px; }
+  .section { display: flex; flex-direction: column; gap: 14px; }
+  .section + .section { border-top: 1px solid #D5D9DE; padding-top: 24px; }
+  .section-title { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .footer { flex-shrink: 0; padding: 12px 16px 16px; background: var(--surface); border-top: 1px solid #E3E5E8; }
+
+  /* Fields */
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: var(--text-2); min-width: 0; }
+  .input { width: 100%; height: 52px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; font-size: 16px; font-weight: 400; color: var(--text); }
+  .input:focus, .phone-input:focus-within, .select:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
+  .input.mono { font-family: 'Roboto Mono', monospace; font-size: 17px; letter-spacing: .04em; }
+  .row-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .phone-input { display: flex; align-items: center; height: 52px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; overflow: hidden; }
+  .phone-input span { padding-left: 14px; font-size: 16px; font-weight: 400; color: var(--text); }
+  .phone-input input { flex: 1; min-width: 0; height: 100%; border: 0; padding: 0 14px 0 8px; font-size: 16px; font-weight: 400; color: var(--text); background: transparent; outline: none; }
+  .select-wrap { position: relative; }
+  .select { width: 100%; height: 52px; padding: 0 44px 0 14px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; font-size: 16px; font-weight: 400; color: var(--text); appearance: none; -webkit-appearance: none; }
+  .select.empty { color: #6B7480; }
+  .select-wrap svg { position: absolute; right: 14px; top: 16px; pointer-events: none; }
+  .dob-row { display: flex; gap: 10px; }
+  .dob-row .input { flex: 1; min-width: 0; }
+  .age-box { width: 96px; flex-shrink: 0; border-radius: var(--radius); background: #EEF1F4; display: flex; flex-direction: column; justify-content: center; padding: 0 12px; }
+  .age-box small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .age-box b { font-size: 16px; color: var(--text); }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: var(--text-2); }
+  .seg { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .seg button { height: 48px; border-radius: var(--radius); border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 15px; font-weight: 500; }
+  .seg button[aria-pressed="true"] { border: 1.5px solid var(--navy); background: var(--navy); color: #fff; }
+
+  /* Buttons */
+  .btn { width: 100%; height: 52px; border-radius: var(--radius); font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .btn-primary { border: 0; background: var(--navy); color: #fff; }
+  .btn-success { border: 0; background: var(--green); color: #fff; }
+  .btn-secondary { border: 1.5px solid var(--navy); background: transparent; color: var(--navy); }
+  .btn-link { min-height: 44px; border: 0; background: transparent; color: var(--navy); font-size: 15px; font-weight: 500; text-decoration: underline; }
+
+  /* Home */
+  .home-card { background: #fff; padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #E3E5E8; }
+  .home-card .input { padding: 0 16px; }
+  .heading-row { display: flex; align-items: center; gap: 8px; }
+  .heading-row h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  .or { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .or span { font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+  .empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 24px 32px; }
+  .empty-state p { margin: 0; font-size: 15px; color: var(--muted); text-align: center; }
+  .results-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #E9EAE6; font-size: 14px; color: var(--text-2); }
+  .result-list { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; }
+  .result { background: #F1F2F7; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; }
+  .result-name { font-size: 17px; font-weight: 700; }
+  .gr { font-family: 'Roboto Mono', monospace; font-size: 13px; color: var(--text-2); background: #E6E9EE; padding: 4px 8px; border-radius: 6px; align-self: flex-start; }
+  .tag { font-size: 13px; font-weight: 500; color: #8A5A00; background: #FFF1C2; padding: 4px 12px; border-radius: 999px; }
+
+  /* Photo / Aadhaar */
+  .capture-tile { height: 200px; border: 2px dashed #AEB5BE; border-radius: 16px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--navy); }
+  .capture-tile .circle { width: 64px; height: 64px; border-radius: 32px; background: #E8ECF0; display: flex; align-items: center; justify-content: center; }
+  .captured { display: flex; gap: 16px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+  .avatar { border-radius: 10px; background: #D8DDE3; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; flex-shrink: 0; }
+  .ok { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 500; color: var(--green); }
+  .doc-tile { height: 116px; border: 2px dashed #AEB5BE; border-radius: var(--radius); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--navy); font-size: 14px; font-weight: 500; }
+  .doc-tile.done { border: 1px solid #9CC9A3; background: #F2F8F3; padding: 10px; align-items: stretch; justify-content: flex-start; gap: 8px; }
+  .doc-thumb { flex: 1; border-radius: 6px; background: #fff; border: 1px solid var(--line); display: flex; gap: 6px; padding: 8px; }
+  .doc-thumb .ph { width: 24px; border-radius: 3px; background: #D8DDE3; }
+  .doc-thumb .lines { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .doc-thumb .lines i { display: block; height: 5px; border-radius: 2px; background: #D8DDE3; }
+  .doc-done-label { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--green); }
+  .consent { display: flex; gap: 12px; align-items: flex-start; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; line-height: 20px; color: var(--text-2); cursor: pointer; }
+  .consent input { width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--navy); }
+
+  /* Review */
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+  .profile { display: flex; gap: 14px; align-items: center; padding: 12px; }
+  .retake { position: relative; width: 84px; height: 104px; padding: 0; border: 0; border-radius: 8px; background: #D8DDE3; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; flex-shrink: 0; }
+  .retake span { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: rgba(44,62,80,.88); color: #fff; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .badge { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #1E5B2A; background: var(--green-tint); padding: 4px 10px; border-radius: 999px; }
+  .review-section { padding: 4px 16px; }
+  .review-head { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+  dl { margin: 0; }
+  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+  dt { font-size: 14px; color: var(--muted); }
+  dd { margin: 0; font-size: 15px; line-height: 21px; text-align: right; }
+  dd.mono { font-family: 'Roboto Mono', monospace; }
+  .doc-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; padding-bottom: 16px; }
+  .doc-grid figure { margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 13px; color: var(--text-2); }
+  .doc-grid .doc-thumb { width: 100%; height: 72px; flex: none; }
+
+  /* Camera */
+  .camera { flex: 1; display: flex; flex-direction: column; background: #111417; color: #fff; }
+  .viewfinder { flex: 1; margin: 0 16px; border-radius: 18px; background: #2A3036; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .viewfinder .guide { position: relative; width: 240px; height: 240px; border: 3px dashed #8EE0B0; border-radius: 50%; margin-top: -60px; }
+  .cam-hint { margin: 14px 24px 0; font-size: 14px; line-height: 20px; text-align: center; color: #D5DBE1; }
+  .cam-controls { display: flex; align-items: center; justify-content: center; gap: 48px; padding: 20px 0 28px; }
+  .shutter { width: 76px; height: 76px; border-radius: 50%; border: 4px solid #fff; background: transparent; padding: 5px; }
+  .shutter i { display: block; width: 100%; height: 100%; border-radius: 50%; background: #fff; }
+  .flip { width: 48px; height: 48px; border-radius: 50%; border: 0; background: #2A3036; display: flex; align-items: center; justify-content: center; }
+
+  /* Success */
+  .success { flex: 1; display: flex; flex-direction: column; padding: 40px 20px 24px; gap: 24px; background: #fff; }
+  .success-top { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding-top: 40px; }
+  .success-top h1 { margin: 0; font-size: 24px; }
+  .tick { width: 88px; height: 88px; border-radius: 50%; background: var(--green-tint); display: flex; align-items: center; justify-content: center; }
+  .id-box { display: flex; flex-direction: column; gap: 4px; align-items: center; padding: 12px 20px; border-radius: 12px; background: #F1F2F4; }
+  .id-box small { font-size: 13px; color: var(--muted); }
+  .id-box b { font-family: 'Roboto Mono', monospace; font-size: 20px; font-weight: 500; letter-spacing: .04em; }
+  .success-actions { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+
+  /* Overlays */
+  .scrim { position: absolute; inset: 0; background: rgba(15,20,25,.28); }
+  .menu { position: absolute; top: 40px; right: 12px; width: 300px; background: #fff; border-radius: 6px; box-shadow: 0 8px 28px rgba(0,0,0,.22); display: flex; flex-direction: column; overflow: hidden; }
+  .menu-who { padding: 14px 18px 12px; border-bottom: 1px solid #E3E5E8; display: flex; flex-direction: column; gap: 4px; }
+  .menu-group { display: flex; flex-direction: column; padding: 6px 0; border-bottom: 1px solid #E3E5E8; }
+  .menu-item { display: flex; gap: 16px; align-items: center; padding: 10px 18px; border: 0; background: transparent; text-align: left; }
+  .menu-item b { display: block; font-size: 15px; font-weight: 500; color: var(--text); }
+  .menu-item small { font-size: 13px; color: var(--muted); }
+  .menu-enroll { padding: 14px 16px; border-bottom: 1px solid #E3E5E8; }
+  .menu-enroll .btn { height: 48px; font-size: 15px; border-radius: 10px; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 18px 18px 0 0; padding: 10px 16px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--border); align-self: center; margin-bottom: 8px; }
+  .sheet-opt { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 12px; border: 0; border-radius: 12px; background: #F1F2F4; font-size: 16px; color: var(--text); text-align: left; }
+</style>
+</head>
+<body>
+<div class="phone" id="app"></div>
+
+<script>
+/* ------------------------------------------------------------------
+   Sewadar Attendance – Enroll Open Sewadar
+   Clickable prototype. No backend: all data stays in memory.
+   URL options: ?screen=home|menu|step1|step2|camera|review|success
+                &demo=1 (prefills sample data)
+------------------------------------------------------------------- */
+
+const ICONS = {
+  users: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8EE0B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 1.9 4.5 5"/></svg>',
+  menu: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2C3E50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
+  check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C3E50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
+  personPlus: (c = '#2C3E50') => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.1-6.5 7-6.5 1.6 0 3 .4 4.2 1.1"/><path d="M19 14v6M16 17h6"/></svg>`,
+  arrow: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2C3E50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  search: (s = 44, c = '#B5B9BF') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>`,
+  camera: (s = 30, c = '#2C3E50') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>`,
+  tick: (s = 18, c = '#2E7D32', w = 2.5) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>`,
+  upload: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2C3E50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+  chevron: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6573" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  close: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  flip: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/></svg>',
+  login: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
+  gallery: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2C3E50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>',
+  calendar: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2933" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2933" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  grid: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2933" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>',
+  file: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2933" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h1M9 15h1"/></svg>',
+  team: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2933" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 19c0-3 2.7-5 6-5s6 2 6 5M14 14c3.3 0 6 2 6 5"/></svg>',
+  logout: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F2933" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path d="M15 16l4-4-4-4M19 12H9"/></svg>',
+  silhouette: (w, h, c = '#B3BBC4') => `<svg width="${w}" height="${h}" viewBox="0 0 100 120" fill="${c}" aria-hidden="true"><circle cx="50" cy="45" r="24"/><path d="M8 120c0-26 19-42 42-42s42 16 42 42z"/></svg>`
+};
+
+const RELATIONS = ['Spouse', 'Father', 'Mother', 'Son', 'Daughter', 'Brother', 'Sister', 'Other relative', 'Friend', 'Neighbour', 'Other'];
+const GENDERS = ['Male', 'Female'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const blankForm = () => ({
+  first: '', last: '', gender: '', dob: '', mobile: '', aadhaar: '',
+  addr1: '', addr2: '', city: 'Mumbai', pin: '', state: 'Maharashtra',
+  ecName: '', ecRel: '', ecMobile: ''
+});
+const sampleForm = () => ({
+  first: 'John', last: 'Doe', gender: 'Male', dob: '1988-04-12', mobile: '9000000001', aadhaar: '1234 5678 9012',
+  addr1: 'B-12, Shanti Niwas', addr2: 'Link Road, Malad West', city: 'Mumbai', pin: '400064', state: 'Maharashtra',
+  ecName: 'Jane Doe', ecRel: 'Spouse', ecMobile: '9000000002'
+});
+
+/* ---------- State ---------- */
+const params = new URLSearchParams(location.search);
+const startScreen = params.get('screen') || 'home';
+const demo = params.get('demo') === '1';
+const S = {
+  screen: startScreen === 'menu' ? 'home' : startScreen,
+  menu: startScreen === 'menu',
+  q: '',
+  f: demo ? sampleForm() : blankForm(),
+  photo: demo,
+  front: demo,
+  back: demo,
+  consent: demo,
+  sheet: null,         // 'front' | 'back' | null
+  camFrom: 'step2'     // where the camera returns to
+};
+
+/* ---------- Helpers ---------- */
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isForm = () => ['step1', 'step2', 'review'].includes(S.screen);
+const fullName = () => [S.f.first, S.f.last].filter(Boolean).join(' ') || 'John Doe';
+function age() {
+  const p = (S.f.dob || '').split('-');
+  if (p.length !== 3) return null;
+  const t = new Date(), y = +p[0], m = +p[1], d = +p[2];
+  let a = t.getFullYear() - y;
+  if (t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < d)) a -= 1;
+  return a >= 0 && a < 130 ? a : null;
+}
+const ageText = () => (age() === null ? '—' : age() + ' yrs');
+const ageGender = () => [age() === null ? '' : age() + 'yrs', S.f.gender].filter(Boolean).join(', ') || '—';
+function dobText() {
+  const p = (S.f.dob || '').split('-');
+  return p.length === 3 ? `${+p[2]} ${MONTHS[+p[1] - 1]} ${p[0]}` : '—';
+}
+function aadhaarMasked() {
+  const d = (S.f.aadhaar || '').replace(/\D/g, '');
+  return d.length >= 4 ? 'XXXX XXXX ' + d.slice(-4) : '—';
+}
+const val = (k) => esc(S.f[k]);
+
+/* ---------- Pieces ---------- */
+function appHeader() {
+  return `
+  <header class="app-header">
+    <div style="display:flex;flex-direction:column;gap:2px;flex:1">
+      <button class="app-title" data-act="go" data-arg="home" aria-label="Sewadar Attendance – back to home">Sewadar<br>Attendance</button>
+      <div class="app-sub">Mumbai Centre</div>
+    </div>
+    <div class="count-pill">${ICONS.users}<b>1025</b><span>28 Nov 2026</span></div>
+    <button class="icon-btn" data-act="toggleMenu" aria-label="Open menu">${ICONS.menu}</button>
+  </header>`;
+}
+
+function formBar() {
+  const labels = { step1: 'Step 1 of 3 · Details', step2: 'Step 2 of 3 · Photo & Aadhaar card', review: 'Step 3 of 3 · Review & submit' };
+  const backTo = { step1: 'home', step2: 'step1', review: 'step2' };
+  const n = { step1: 1, step2: 2, review: 3 }[S.screen];
+  return `
+  <div class="form-bar">
+    <div style="display:flex;align-items:center;gap:4px">
+      <button class="icon-btn" data-act="go" data-arg="${backTo[S.screen]}" aria-label="Back">${ICONS.back}</button>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <div class="form-bar-title">Enroll Open Sewadar</div>
+        <div class="form-bar-step">${labels[S.screen]}</div>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <div class="on"></div><div class="${n >= 2 ? 'on' : ''}"></div><div class="${n >= 3 ? 'on' : ''}"></div>
+    </div>
+  </div>`;
+}
+
+function phoneField(key, label) {
+  return `
+  <label class="field">${label}
+    <div class="phone-input">
+      <span>+91</span>
+      <input type="tel" inputmode="numeric" maxlength="10" data-field="${key}" value="${val(key)}" placeholder="10-digit mobile">
+    </div>
+  </label>`;
+}
+function textField(key, label, extra = '') {
+  return `<label class="field">${label}<input class="input" data-field="${key}" value="${val(key)}" ${extra}></label>`;
+}
+
+/* ---------- Screens ---------- */
+function resultsHTML() {
+  if (!S.q.trim()) {
+    return `<div class="empty-state">${ICONS.search()}<p>Enter a name or GR number to search</p></div>`;
+  }
+  const rows = [
+    { name: 'Anil Prakash Mehta', gr: 'G10344', dept: 'Security' },
+    { name: 'Meera Ravi Iyer', gr: 'L10344', dept: 'Sewa Samiti' }
+  ];
+  return `
+  <div class="results-bar">${ICONS.search(16, '#5B6573')} ${rows.length} results for "${esc(S.q)}"</div>
+  <div class="result-list">
+    ${rows.map((r) => `
+    <div class="result">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="result-name">${r.name}</div>
+        <div class="gr">GR: ${r.gr}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+        <span class="tag">TEMP</span><span style="font-size:14px">${r.dept}</span>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function home() {
+  return `
+  <main class="scroll">
+    <section class="home-card">
+      <div class="heading-row">${ICONS.check}<h2>Mark Sewadar Attendance</h2></div>
+      <input class="input" id="q" aria-label="First name or GR number" placeholder="First name  •  or GR number" value="${esc(S.q)}">
+      <input class="input" aria-label="Middle name (optional)" placeholder="Middle name (optional)">
+      <input class="input" aria-label="Last name (optional)" placeholder="Last name (optional)">
+      <div class="or"><span>OR</span></div>
+      <div class="heading-row">${ICONS.personPlus()}<h2>Enroll Open Sewadar</h2></div>
+      <button class="btn btn-secondary" data-act="start" style="height:50px">${ICONS.arrow} Start Registration</button>
+    </section>
+    <div id="results">${resultsHTML()}</div>
+  </main>`;
+}
+
+function step1() {
+  return `
+  <main class="scroll"><div class="form-body">
+    <section class="section">
+      <h2 class="section-title">Personal details</h2>
+      <div class="row-2">
+        ${textField('first', 'First name *', 'autocomplete="given-name"')}
+        ${textField('last', 'Last name *', 'autocomplete="family-name"')}
+      </div>
+      <fieldset>
+        <legend>Gender *</legend>
+        <div class="seg">
+          ${GENDERS.map((g) => `<button type="button" data-act="gender" data-arg="${g}" aria-pressed="${S.f.gender === g}">${g}</button>`).join('')}
+        </div>
+      </fieldset>
+      <label class="field">Date of birth *
+        <div class="dob-row">
+          <input class="input" type="date" data-field="dob" value="${val('dob')}" autocomplete="bday">
+          <output class="age-box" aria-live="polite"><small>Age</small><b id="age">${ageText()}</b></output>
+        </div>
+      </label>
+      ${phoneField('mobile', 'Mobile number *')}
+      ${textField('aadhaar', 'Aadhaar number *', 'inputmode="numeric" maxlength="14" placeholder="XXXX XXXX XXXX" style="font-family:\'Roboto Mono\',monospace;font-size:17px;letter-spacing:.04em"')}
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Address</h2>
+      ${textField('addr1', 'Flat / house no., building *', 'autocomplete="address-line1"')}
+      ${textField('addr2', 'Street, area / locality *', 'autocomplete="address-line2"')}
+      <div class="row-2">
+        ${textField('city', 'City *', 'autocomplete="address-level2"')}
+        ${textField('pin', 'PIN code *', 'inputmode="numeric" maxlength="6" autocomplete="postal-code"')}
+      </div>
+      ${textField('state', 'State *', 'autocomplete="address-level1"')}
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Emergency contact</h2>
+      ${textField('ecName', 'Name *', 'placeholder="Full name"')}
+      <label class="field">Relation *
+        <div class="select-wrap">
+          <select class="select ${S.f.ecRel ? '' : 'empty'}" data-field="ecRel">
+            <option value="" disabled ${S.f.ecRel ? '' : 'selected'}>Select relation</option>
+            ${RELATIONS.map((r) => `<option ${S.f.ecRel === r ? 'selected' : ''}>${r}</option>`).join('')}
+          </select>
+          ${ICONS.chevron}
+        </div>
+      </label>
+      ${phoneField('ecMobile', 'Emergency number *')}
+    </section>
+  </div></main>
+  <footer class="footer"><button class="btn btn-primary" data-act="go" data-arg="step2">Next: Photo &amp; Aadhaar</button></footer>`;
+}
+
+function docTile(side) {
+  const label = side === 'front' ? 'Front' : 'Back';
+  if (!S[side]) {
+    return `<button class="doc-tile" data-act="sheet" data-arg="${side}">${ICONS.upload}<span>Add ${side}</span></button>`;
+  }
+  return `
+  <button class="doc-tile done" data-act="sheet" data-arg="${side}" aria-label="Aadhaar ${side} added. Tap to replace">
+    <div class="doc-thumb">${side === 'front' ? '<div class="ph"></div>' : ''}<div class="lines"><i style="width:85%"></i><i style="width:65%"></i><i style="width:75%"></i></div></div>
+    <span class="doc-done-label">${ICONS.tick(14, '#2E7D32', 3)}${label} added · Replace</span>
+  </button>`;
+}
+
+function step2() {
+  return `
+  <main class="scroll"><div class="form-body">
+    <section class="section" style="gap:12px">
+      <h2 class="section-title">Person's photo *</h2>
+      ${S.photo ? `
+      <div class="captured">
+        <div class="avatar" style="width:120px;height:150px">${ICONS.silhouette(100, 120)}</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="ok">${ICONS.tick()} Photo captured</div>
+          <button class="btn btn-secondary" data-act="camera" style="height:44px;font-size:15px;padding:0 16px">Retake</button>
+        </div>
+      </div>` : `
+      <button class="capture-tile" data-act="camera">
+        <span class="circle">${ICONS.camera()}</span>
+        <span style="font-size:16px;font-weight:500">Take photo now</span>
+        <span style="font-size:13px;color:var(--muted)">Opens the camera · gallery not allowed</span>
+      </button>`}
+    </section>
+
+    <section class="section" style="gap:12px">
+      <h2 class="section-title">Aadhaar card</h2>
+      <div class="row-2">${docTile('front')}${docTile('back')}</div>
+      <label class="consent">
+        <input type="checkbox" data-act="consent" ${S.consent ? 'checked' : ''}>
+        The sewadar agrees to share their personal details with RSSB for storage and processing related to sewa.
+      </label>
+    </section>
+  </div></main>
+  <footer class="footer"><button class="btn btn-primary" data-act="go" data-arg="review">Next: Review and Register</button></footer>`;
+}
+
+function review() {
+  const f = S.f;
+  const ec = f.ecName ? `${esc(f.ecName)}${f.ecRel ? ` (${esc(f.ecRel)})` : ''}<br>+91 ${val('ecMobile')}` : '—';
+  return `
+  <main class="scroll"><div class="form-body" style="gap:16px">
+    <div class="card profile">
+      <button class="retake" data-act="camera" aria-label="Retake photo">
+        ${ICONS.silhouette(72, 86)}
+        <span>${ICONS.camera(13, '#fff')} Retake</span>
+      </button>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:18px;font-weight:700">${esc(fullName())}</div>
+        <div style="font-size:14px;color:var(--muted)">${ageGender()}</div>
+        <div style="font-size:15px;color:var(--text-2)">+91 ${val('mobile')}</div>
+        <span class="badge">OPEN SEWADAR</span>
+      </div>
+    </div>
+
+    <section class="card review-section">
+      <div class="review-head">
+        <h2 class="section-title">Details</h2>
+        <button class="btn-link" data-act="go" data-arg="step1">Edit</button>
+      </div>
+      <dl>
+        <div><dt>Name</dt><dd>${esc(fullName())}</dd></div>
+        <div><dt>Mobile</dt><dd>+91 ${val('mobile')}</dd></div>
+        <div><dt>Date of birth</dt><dd>${dobText()}</dd></div>
+        <div><dt>Aadhaar no.</dt><dd class="mono">${aadhaarMasked()}</dd></div>
+        <div><dt>Address</dt><dd>${[[f.addr1, f.addr2].filter(Boolean).join(', '), [[f.city, f.pin].filter(Boolean).join(' '), f.state].filter(Boolean).join(', ')].filter(Boolean).map(esc).join('<br>') || '—'}</dd></div>
+        <div><dt>Emergency</dt><dd>${ec}</dd></div>
+      </dl>
+    </section>
+
+    <section class="card review-section">
+      <div class="review-head">
+        <h2 class="section-title">Aadhaar card</h2>
+        <button class="btn-link" data-act="go" data-arg="step2">Edit</button>
+      </div>
+      <div class="doc-grid">
+        <figure><div class="doc-thumb"><div class="ph"></div><div class="lines"><i></i><i style="width:70%"></i></div></div><figcaption>Aadhaar front</figcaption></figure>
+        <figure><div class="doc-thumb"><div class="lines"><i></i><i style="width:80%"></i><i style="width:60%"></i></div></div><figcaption>Aadhaar back</figcaption></figure>
+      </div>
+    </section>
+  </div></main>
+  <footer class="footer"><button class="btn btn-success" data-act="go" data-arg="success">${ICONS.tick(20, '#fff')} Register Open Sewadar</button></footer>`;
+}
+
+function camera() {
+  return `
+  <div class="camera">
+    <div style="display:flex;justify-content:flex-end;padding:8px">
+      <button class="icon-btn" data-act="closeCamera" aria-label="Close camera">${ICONS.close}</button>
+    </div>
+    <div class="viewfinder">
+      <div style="position:absolute;bottom:0;display:flex">${ICONS.silhouette(220, 270, '#3C434B')}</div>
+      <div class="guide"></div>
+    </div>
+    <p class="cam-hint">Face inside the circle, both ears should be visible. Remove cap or sunglasses.</p>
+    <div class="cam-controls">
+      <span style="width:48px"></span>
+      <button class="shutter" data-act="capture" aria-label="Capture photo"><i></i></button>
+      <button class="flip" aria-label="Switch camera">${ICONS.flip}</button>
+    </div>
+  </div>`;
+}
+
+function success() {
+  return `
+  <main class="success">
+    <div class="success-top">
+      <div class="tick">${ICONS.tick(46, '#2E7D32')}</div>
+      <h1>Open Sewadar enrolled</h1>
+      <div class="id-box"><small>Open Sewadar ID</small><b>O[NUMBER]</b></div>
+    </div>
+    <div class="success-actions">
+      <button class="btn btn-success" data-act="markIn">${ICONS.login} Mark IN for today</button>
+      <button class="btn btn-secondary" data-act="again">Enroll another</button>
+      <button class="btn-link" data-act="go" data-arg="home">Back to attendance</button>
+    </div>
+  </main>`;
+}
+
+function menu() {
+  const item = (icon, title, sub) => `<button class="menu-item">${icon}<span><b>${title}</b><small>${sub}</small></span></button>`;
+  return `
+  <div class="scrim" data-act="toggleMenu"></div>
+  <nav class="menu" aria-label="Main menu">
+    <div class="menu-who">
+      <span style="font-size:13px;color:var(--muted)">Logged in as</span>
+      <span style="font-size:16px;font-weight:700">[Username]</span>
+      <span style="font-size:12px;color:var(--muted)">v1.8.0</span>
+    </div>
+    <div class="menu-group">
+      ${item(ICONS.calendar, 'Attendance Date', '28 Nov 2026')}
+      ${item(ICONS.clock, 'Attendance Time', '22:35')}
+      ${item(ICONS.grid, 'Dashboard', '28 Nov 2026')}
+    </div>
+    <div class="menu-group">
+      ${item(ICONS.file, 'Day Summary Report', '28 Nov 2026')}
+      ${item(ICONS.team, 'HOD Report', '28 Nov 2026')}
+    </div>
+    <div class="menu-enroll">
+      <button class="btn btn-secondary" data-act="start">${ICONS.personPlus()} Enroll Open Sewadar</button>
+    </div>
+    <button class="menu-item" style="padding:16px 18px 18px">${ICONS.logout}<b style="font-size:16px">Logout</b></button>
+  </nav>`;
+}
+
+function sheet() {
+  const side = S.sheet === 'back' ? 'back side' : 'front side';
+  return `
+  <div class="scrim" style="background:rgba(15,20,25,.4)" data-act="closeSheet"></div>
+  <div class="sheet" role="dialog" aria-label="Add Aadhaar image">
+    <div class="grab"></div>
+    <div style="font-size:16px;font-weight:700;padding:0 4px 6px">Aadhaar card – ${side}</div>
+    <button class="sheet-opt" data-act="pick">${ICONS.camera(22)} Scan with camera</button>
+    <button class="sheet-opt" data-act="pick">${ICONS.gallery} Upload from gallery / PDF</button>
+    <button class="btn-link" data-act="closeSheet" style="text-decoration:none">Cancel</button>
+  </div>`;
+}
+
+/* ---------- Render ---------- */
+const app = document.getElementById('app');
+function render() {
+  const screens = { home, step1, step2, review, camera, success };
+  let html = '';
+  if (S.screen === 'home' || isForm()) html += appHeader();
+  if (isForm()) html += formBar();
+  html += screens[S.screen]();
+  if (S.menu && (S.screen === 'home' || isForm())) html += menu();
+  if (S.sheet) html += sheet();
+  app.innerHTML = html;
+}
+
+/* ---------- Actions ---------- */
+const actions = {
+  go: (screen) => { S.screen = screen; S.menu = false; S.sheet = null; },
+  start: () => actions.go('step1'),
+  toggleMenu: () => { S.menu = !S.menu; },
+  gender: (g) => { S.f.gender = g; },
+  camera: () => { S.camFrom = S.screen; actions.go('camera'); },
+  closeCamera: () => actions.go(S.camFrom),
+  capture: () => { S.photo = true; actions.go(S.camFrom); },
+  sheet: (side) => { S.sheet = side; },
+  closeSheet: () => { S.sheet = null; },
+  pick: () => { S[S.sheet] = true; S.sheet = null; },
+  consent: () => { S.consent = !S.consent; },
+  markIn: () => { S.q = S.f.first; actions.go('home'); },
+  again: () => {
+    Object.assign(S, { f: blankForm(), photo: false, front: false, back: false, consent: false });
+    actions.go('step1');
+  }
+};
+
+app.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || !app.contains(el)) return;
+  const act = actions[el.dataset.act];
+  if (!act) return;
+  const keepScroll = el.dataset.act === 'gender';
+  const scroller = app.querySelector('.scroll');
+  const top = scroller ? scroller.scrollTop : 0;
+  act(el.dataset.arg);
+  render();
+  if (keepScroll) { const s = app.querySelector('.scroll'); if (s) s.scrollTop = top; }
+});
+
+// Typing updates state without re-rendering, so the keyboard keeps focus.
+app.addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.id === 'q') {
+    S.q = el.value;
+    document.getElementById('results').innerHTML = resultsHTML();
+    return;
+  }
+  const key = el.dataset.field;
+  if (!key) return;
+  S.f[key] = el.value;
+  if (key === 'dob') document.getElementById('age').textContent = ageText();
+  if (key === 'ecRel') el.classList.toggle('empty', !el.value);
+});
+
+render();
+</script>
+</body>
+</html>
