@@ -28,7 +28,7 @@ Add these to the URL:
 2. **Step 1 – Details.**
    - Personal details: first and last name, gender, date of birth (age is calculated), mobile, Aadhaar number.
    - Address: flat/building, area, city, PIN, state.
-   - Emergency contact: name, relation (drop-down), number.
+   - Reference: reference name and mobile number, and jatha satsang center.
 3. **Step 2 – Photo & Aadhaar card.** The person's photo is taken on the spot with the camera (gallery isn't allowed). The Aadhaar card front and back can be scanned or uploaded. A consent checkbox follows.
 4. **Step 3 – Review.** A summary with an Edit link for each section. Tap the photo to retake it.
 5. **Enrolled.** Shows the Open Sewadar ID (format `O` + number), with options to mark IN, enroll another or go back.
