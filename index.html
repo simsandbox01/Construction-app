@@ -101,18 +101,34 @@
   .btn-link { min-height: 44px; border: 0; background: transparent; color: var(--navy); font-size: 15px; font-weight: 500; text-decoration: underline; }
 
   /* Home */
+  [hidden] { display: none !important; }
   .home-card { background: #fff; padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #E3E5E8; }
   .home-card .input { padding: 0 16px; }
   .heading-row { display: flex; align-items: center; gap: 8px; }
   .heading-row h2 { margin: 0; font-size: 16px; font-weight: 700; }
-  .or { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
-  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-  .or span { font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
-  .empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 24px 32px; }
-  .empty-state p { margin: 0; font-size: 15px; color: var(--muted); text-align: center; }
+  .home-card { gap: 12px; }
+  .home-card + .home-card, #results + .home-card { margin-top: 4px; border-top: 1px solid #E3E5E8; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+  .tab { height: 44px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: transparent; font-size: 15px; font-weight: 500; color: var(--muted); }
+  .tab[aria-selected="true"] { border-bottom-color: var(--navy); font-weight: 700; color: var(--text); }
+  .tab-panel { display: flex; flex-direction: column; gap: 10px; }
+  .section-gap { height: 20px; }   /* blank space between the two home sections when not searching */
   .results-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #E9EAE6; font-size: 14px; color: var(--text-2); }
   .result-list { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; }
-  .result { background: #F1F2F7; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; }
+  .result { background: #F1F2F7; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .result-head { width: 100%; border: 0; background: transparent; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; text-align: left; color: var(--text); }
+  .result-head .chev { display: inline-flex; flex-shrink: 0; align-self: flex-start; margin: 2px 0 0 -4px; transition: transform .15s; }
+  .result-head[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .result-body { margin: 0 16px; padding: 16px 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px; }
+  .status-pill { align-self: flex-start; margin-top: 6px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #fff; background: var(--green); padding: 6px 14px; border-radius: 999px; }
+  .wnw { display: flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 500; }
+  .wnw input { width: 22px; height: 22px; margin: 0; accent-color: var(--navy); }
+  .inout { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .inout .btn { height: 52px; border-radius: 10px; color: #fff; font-size: 17px; }
+  .btn-in { background: var(--green); }
+  .btn-out { background: #B85000; }
+  .marked { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #1E5B2A; }
+  .tag.tag-jatha { color: #1E4F8A; background: #DCE9F8; }
   .result-name { font-size: 17px; font-weight: 700; }
   .gr { font-family: 'Roboto Mono', monospace; font-size: 13px; color: var(--text-2); background: #E6E9EE; padding: 4px 8px; border-radius: 6px; align-self: flex-start; }
   .tag { font-size: 13px; font-weight: 500; color: #8A5A00; background: #FFF1C2; padding: 4px 12px; border-radius: 999px; }
@@ -211,6 +227,7 @@ const ICONS = {
   close: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   flip: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/></svg>',
   login: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
+  signout: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',
   gallery: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2C3E50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>',
   calendar: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2933" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2933" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -243,6 +260,11 @@ const S = {
   screen: startScreen === 'menu' ? 'home' : startScreen,
   menu: startScreen === 'menu',
   q: '',
+  tab: params.get('tab') === 'jatha' ? 'jatha' : 'regular',   // Mark Attendance tab
+  jName: '',
+  jMobile: '',
+  open: null,          // index of the expanded result card
+  marks: {},           // e.g. { regular0: 'in', jatha1: 'out' }
   f: demo ? sampleForm() : blankForm(),
   photo: demo,
   front: demo,
@@ -322,43 +344,97 @@ function textField(key, label, extra = '') {
 }
 
 /* ---------- Screens ---------- */
+const RESULTS = {
+  regular: [
+    { name: 'Anil Prakash Mehta', id: 'GR: G10344', tag: 'TEMP', dept: 'Security', label: 'Sub Department', detail: 'Not Assigned', status: 'REGULAR' },
+    { name: 'Meera Ravi Iyer', id: 'GR: L10344', tag: 'TEMP', dept: 'Sewa Samiti', label: 'Sub Department', detail: 'Not Assigned', status: 'REGULAR' }
+  ],
+  jatha: [
+    { name: 'Suresh Kumar Patil', id: '+91 98200 10344', tag: 'JATHA', dept: 'Pimpri', label: 'Jatha Satsang Center', detail: 'Pimpri', status: 'JATHA' },
+    { name: 'Sunita Rao', id: '+91 98670 10344', tag: 'JATHA', dept: 'Pimpri', label: 'Jatha Satsang Center', detail: 'Pimpri', status: 'JATHA' }
+  ]
+};
+
+// What the user is searching for in the open tab ('' when not searching).
+function searchTerm() {
+  if (S.tab === 'jatha') return S.jName.trim() || (S.jMobile.trim() && '+91 ' + S.jMobile.trim());
+  return S.q.trim();
+}
+
 function resultsHTML() {
-  if (!S.q.trim()) {
-    return `<div class="empty-state">${ICONS.search()}<p>Enter a name or GR number to search</p></div>`;
+  const jatha = S.tab === 'jatha';
+  const term = searchTerm();
+  if (!term) {
+    return '<div class="section-gap" aria-hidden="true"></div>';
   }
-  const rows = [
-    { name: 'Anil Prakash Mehta', gr: 'G10344', dept: 'Security' },
-    { name: 'Meera Ravi Iyer', gr: 'L10344', dept: 'Sewa Samiti' }
-  ];
+  const rows = RESULTS[S.tab];
   return `
-  <div class="results-bar">${ICONS.search(16, '#5B6573')} ${rows.length} results for "${esc(S.q)}"</div>
+  <div class="results-bar">${ICONS.search(16, '#5B6573')} ${rows.length} results for "${esc(term)}"</div>
   <div class="result-list">
-    ${rows.map((r) => `
+    ${rows.map((r, i) => {
+      const open = S.open === i;
+      const mark = S.marks[S.tab + i];
+      return `
     <div class="result">
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div class="result-name">${r.name}</div>
-        <div class="gr">GR: ${r.gr}</div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-        <span class="tag">TEMP</span><span style="font-size:14px">${r.dept}</span>
-      </div>
-    </div>`).join('')}
+      <button class="result-head" data-act="toggleResult" data-arg="${i}" aria-expanded="${open}">
+        <span style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">
+          <span class="result-name">${r.name}</span>
+          <span class="gr">${r.id}</span>
+        </span>
+        <span style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0">
+          <span class="tag${jatha ? ' tag-jatha' : ''}">${r.tag}</span>
+          <span style="font-size:14px;text-align:right">${r.dept}</span>
+        </span>
+        <span class="chev">${ICONS.chevron}</span>
+      </button>
+      ${open ? `
+      <div class="result-body">
+        <div style="display:flex;gap:16px">
+          <div class="avatar" style="width:120px;height:150px">${ICONS.silhouette(100, 120)}</div>
+          <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+            <span style="font-size:13px;color:var(--muted)">${r.label}</span>
+            <span style="font-size:16px;font-weight:500">${r.detail}</span>
+            <span class="status-pill">${r.status}</span>
+          </div>
+        </div>
+        <label class="wnw"><input type="checkbox"> Watch and Ward Sewa</label>
+        ${mark ? `<div class="marked" role="status">${ICONS.tick(16, '#2E7D32', 3)} Marked ${mark === 'out' ? 'OUT at 5:30 PM' : 'IN at 9:05 AM'}</div>` : ''}
+        <div class="inout">
+          <button class="btn btn-in" data-act="mark" data-arg="in">${ICONS.login} IN</button>
+          <button class="btn btn-out" data-act="mark" data-arg="out">${ICONS.signout} OUT</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+    }).join('')}
   </div>`;
 }
 
 function home() {
+  const jatha = S.tab === 'jatha';
   return `
   <main class="scroll">
-    <section class="home-card">
-      <div class="heading-row">${ICONS.check}<h2>Mark Sewadar Attendance</h2></div>
-      <input class="input" id="q" aria-label="First name or GR number" placeholder="First name  •  or GR number" value="${esc(S.q)}">
-      <input class="input" aria-label="Middle name (optional)" placeholder="Middle name (optional)">
-      <input class="input" aria-label="Last name (optional)" placeholder="Last name (optional)">
-      <div class="or"><span>OR</span></div>
-      <div class="heading-row">${ICONS.personPlus()}<h2>Enroll Open Sewadar</h2></div>
-      <button class="btn btn-secondary" data-act="start" style="height:50px">${ICONS.arrow} Start Registration</button>
+    <section class="home-card" aria-labelledby="secA">
+      <div class="heading-row">${ICONS.check}<h2 id="secA">Mark Attendance</h2></div>
+      <div class="tabs" role="tablist" aria-label="Sewadar type">
+        <button class="tab" role="tab" aria-selected="${!jatha}" data-act="tab" data-arg="regular">Regular Sewadar</button>
+        <button class="tab" role="tab" aria-selected="${jatha}" data-act="tab" data-arg="jatha">Jatha Sewadar</button>
+      </div>
+      ${jatha ? `
+      <div class="tab-panel" role="tabpanel" aria-label="Jatha Sewadar">
+        <input class="input" id="jName" aria-label="Full name" placeholder="Full name" autocomplete="name" value="${esc(S.jName)}">
+        <div class="phone-input"><span>+91</span><input id="jMobile" type="tel" inputmode="numeric" maxlength="10" aria-label="Mobile number" placeholder="Mobile number" value="${esc(S.jMobile)}"></div>
+      </div>` : `
+      <div class="tab-panel" role="tabpanel" aria-label="Regular Sewadar">
+        <input class="input" id="q" aria-label="First name or GR number" placeholder="First name  •  or GR number" value="${esc(S.q)}">
+        <input class="input" aria-label="Middle name (optional)" placeholder="Middle name (optional)">
+        <input class="input" aria-label="Last name (optional)" placeholder="Last name (optional)">
+      </div>`}
     </section>
     <div id="results">${resultsHTML()}</div>
+    <section class="home-card" id="enroll" aria-labelledby="secB"${searchTerm() ? " hidden" : ""}>
+      <div class="heading-row">${ICONS.personPlus()}<h2 id="secB">Enroll Open Sewadar</h2></div>
+      <button class="btn btn-secondary" data-act="start" style="height:50px">${ICONS.arrow} Start Registration</button>
+    </section>
   </main>`;
 }
 
@@ -600,7 +676,10 @@ const actions = {
   closeSheet: () => { S.sheet = null; },
   pick: () => { S[S.sheet] = true; S.sheet = null; },
   consent: () => { S.consent = !S.consent; },
-  markIn: () => { S.q = S.f.first; actions.go('home'); },
+  markIn: () => { S.tab = 'regular'; S.q = S.f.first; S.open = null; actions.go('home'); },
+  tab: (t) => { S.tab = t; S.open = null; },
+  toggleResult: (i) => { S.open = S.open === +i ? null : +i; },
+  mark: (v) => { S.marks[S.tab + S.open] = v; },
   again: () => {
     Object.assign(S, { f: blankForm(), photo: false, front: false, back: false, consent: false });
     actions.go('step1');
@@ -612,7 +691,7 @@ app.addEventListener('click', (e) => {
   if (!el || !app.contains(el)) return;
   const act = actions[el.dataset.act];
   if (!act) return;
-  const keepScroll = el.dataset.act === 'gender';
+  const keepScroll = ['gender', 'tab', 'toggleResult', 'mark'].includes(el.dataset.act);
   const scroller = app.querySelector('.scroll');
   const top = scroller ? scroller.scrollTop : 0;
   act(el.dataset.arg);
@@ -623,9 +702,12 @@ app.addEventListener('click', (e) => {
 // Typing updates state without re-rendering, so the keyboard keeps focus.
 app.addEventListener('input', (e) => {
   const el = e.target;
-  if (el.id === 'q') {
-    S.q = el.value;
+  if (el.id === 'q' || el.id === 'jName' || el.id === 'jMobile') {
+    if (el.id === 'jMobile') el.value = el.value.replace(/\D/g, '').slice(0, 10);
+    S[el.id] = el.value;
+    S.open = null;
     document.getElementById('results').innerHTML = resultsHTML();
+    document.getElementById('enroll').hidden = !!searchTerm();   // results replace the Enroll section
     return;
   }
   const key = el.dataset.field;
