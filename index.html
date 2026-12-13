@@ -128,7 +128,47 @@
   .btn-in { background: var(--green); }
   .btn-out { background: #B85000; }
   .marked { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #1E5B2A; }
-  .tag.tag-jatha { color: #1E4F8A; background: #DCE9F8; }
+  .tag.tag-open { color: #1E4F8A; background: #DCE9F8; }
+
+  /* Open Sewadar: Individual / Jatha switch */
+  .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #ECEEF1; border-radius: 12px; }
+  .mode button { height: 40px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; font-weight: 500; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .mode button[aria-checked="true"] { background: #fff; box-shadow: 0 1px 3px rgba(31,41,51,.18); font-weight: 700; color: var(--text); }
+  .search-input { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
+  .search-input:focus-within { outline: 2px solid var(--navy); outline-offset: 1px; }
+  .search-input input { flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; font-size: 16px; color: var(--text); background: transparent; outline: none; }
+  .jatha-chosen { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 8px 8px 16px; border: 1.5px solid var(--navy); border-radius: var(--radius); background: #F4F6F8; }
+
+  /* Jatha */
+  .jatha-match { width: 100%; border: 1px solid var(--line); border-radius: 14px; background: #F1F2F7; padding: 14px 12px 14px 16px; display: flex; align-items: center; gap: 12px; text-align: left; color: var(--text); }
+  .jatha-match .tag { flex-shrink: 0; }
+  .area { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-2); }
+  .no-match { margin: 0; padding: 22px 16px; font-size: 15px; color: var(--muted); text-align: center; }
+  .jatha-chosen { align-items: flex-start; padding: 12px 8px 12px 16px; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+  .jatha-view { padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .all-in { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 12px; background: #E3F1E4; color: #1E5B2A; font-size: 15px; font-weight: 500; }
+  .member-list { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .member-list li + li { border-top: 1px solid #EEF0F2; }
+  .member { width: 100%; min-height: 52px; border: 0; background: #fff; padding: 0 16px; display: flex; align-items: center; gap: 14px; text-align: left; color: var(--text); }
+  .member.picked { background: #F1F4F8; }
+  .member.select-all { background: #F4F6F8; }
+  .member-name { flex: 1; font-size: 15px; }
+  .check { width: 22px; height: 22px; flex-shrink: 0; border-radius: 6px; border: 2px solid #9AA3AE; background: #fff; display: flex; align-items: center; justify-content: center; }
+  .check svg { visibility: hidden; }
+  .check.on { border-color: var(--navy); background: var(--navy); }
+  .check.on svg { visibility: visible; }
+  .select-all .check { border-color: var(--navy); }
+  .lead-tag { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: #fff; background: var(--navy); padding: 3px 7px; border-radius: 6px; }
+  .jatha-bar { display: flex; align-items: center; gap: 12px; box-shadow: 0 -2px 8px rgba(31,41,51,.06); }
+  .jatha-bar .btn { width: auto; flex-shrink: 0; }
+  .jatha-bar .btn:disabled { background: #DDE1E6; color: var(--muted); }
+
+  /* Open Sewadar: nothing found */
+  .no-result { padding: 32px 24px 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .no-result-icon { width: 64px; height: 64px; border-radius: 32px; background: #E8ECF0; display: flex; align-items: center; justify-content: center; }
+  .no-result h3 { margin: 0; font-size: 18px; font-weight: 700; }
+  .no-result p { margin: 0 0 8px; font-size: 15px; line-height: 1.45; color: var(--muted); }
   .result-name { font-size: 17px; font-weight: 700; }
   .gr { font-family: 'Roboto Mono', monospace; font-size: 13px; color: var(--text-2); background: #E6E9EE; padding: 4px 8px; border-radius: 6px; align-self: flex-start; }
   .tag { font-size: 13px; font-weight: 500; color: #8A5A00; background: #FFF1C2; padding: 4px 12px; border-radius: 999px; }
@@ -224,6 +264,11 @@ const ICONS = {
   tick: (s = 18, c = '#2E7D32', w = 2.5) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>`,
   upload: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2C3E50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
   chevron: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6573" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  chevronRight: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A4450" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 6l6 6-6 6"/></svg>',
+  pin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6573" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  searchOff: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#5B6573" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 8.5l5 5M13 8.5l-5 5"/></svg>',
+  person: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+  group: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 19c0-3 2.7-5 6-5s6 2 6 5M14 14c3.3 0 6 2 6 5"/></svg>',
   close: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   flip: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/></svg>',
   login: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
@@ -260,11 +305,17 @@ const S = {
   screen: startScreen === 'menu' ? 'home' : startScreen,
   menu: startScreen === 'menu',
   q: '',
-  tab: params.get('tab') === 'jatha' ? 'jatha' : 'regular',   // Mark Attendance tab
-  jName: '',
-  jMobile: '',
+  tab: ['open', 'jatha'].includes(params.get('tab')) ? 'open' : 'regular',   // Mark Attendance tab: 'regular' | 'open'
+  oMode: params.get('tab') === 'jatha' ? 'jatha' : 'individual',            // Open Sewadar: 'individual' | 'jatha'
+  oName: '',           // Open Sewadar → Individual search: name, mobile or Aadhaar
+  jq: '',              // Open Sewadar → Jatha search text
+  jSel: null,          // id of the selected jatha
+  jIn: {},             // jatha members marked IN, e.g. { 'pimpri:3': true }
+  jPick: {},           // ticked members of the selected jatha, by index
+  jMsg: 0,             // how many were marked IN last time
+  enrolled: null,      // the person registered in this session, so they can be found
   open: null,          // index of the expanded result card
-  marks: {},           // e.g. { regular0: 'in', jatha1: 'out' }
+  marks: {},           // e.g. { regular0: 'in', open1: 'out' }
   f: demo ? sampleForm() : blankForm(),
   photo: demo,
   front: demo,
@@ -344,60 +395,110 @@ function textField(key, label, extra = '') {
 }
 
 /* ---------- Screens ---------- */
-const RESULTS = {
-  regular: [
-    { name: 'Anil Prakash Mehta', id: 'GR: G10344', tag: 'TEMP', dept: 'Security', label: 'Sub Department', detail: 'Not Assigned', status: 'REGULAR' },
-    { name: 'Meera Ravi Iyer', id: 'GR: L10344', tag: 'TEMP', dept: 'Sewa Samiti', label: 'Sub Department', detail: 'Not Assigned', status: 'REGULAR' }
-  ],
-  jatha: [
-    { name: 'Suresh Kumar Patil', id: '+91 98200 10344', tag: 'JATHA', dept: 'Pimpri', label: 'Jatha Satsang Center', detail: 'Pimpri', status: 'JATHA' },
-    { name: 'Sunita Rao', id: '+91 98670 10344', tag: 'JATHA', dept: 'Pimpri', label: 'Jatha Satsang Center', detail: 'Pimpri', status: 'JATHA' }
-  ]
-};
+const REGULAR_RESULTS = [
+  { name: 'Anil Prakash Mehta', id: 'GR: G10344', tag: 'TEMP', dept: 'Security', label: 'Sub Department', detail: 'Not Assigned', status: 'REGULAR' },
+  { name: 'Meera Ravi Iyer', id: 'GR: L10344', tag: 'TEMP', dept: 'Sewa Samiti', label: 'Sub Department', detail: 'Not Assigned', status: 'REGULAR' }
+];
+const OPEN_SEWADARS = [
+  { name: 'Suresh Kumar Patil', mobile: '9820010344', aadhaar: '482615903174', center: 'Pimpri' },
+  { name: 'Sunita Rao', mobile: '9867010344', aadhaar: '730942186205', center: 'Pimpri' }
+];
+const fmtMobile = (m) => (m ? '+91 ' + m.slice(0, 5) + ' ' + m.slice(5) : '—');
+// Results for the open tab. Open Sewadar → Individual uses one field:
+// digits search the mobile or Aadhaar number, anything else searches the name.
+function currentResults() {
+  if (S.tab === 'regular') return REGULAR_RESULTS;
+  const people = S.enrolled ? [S.enrolled, ...OPEN_SEWADARS] : OPEN_SEWADARS;
+  const q = S.oName.trim().toLowerCase();
+  const digits = q.replace(/[\s-]/g, '');
+  const byNumber = /^\d+$/.test(digits);
+  return people
+    .filter((p) => (byNumber ? p.mobile.includes(digits) || p.aadhaar.includes(digits) : p.name.toLowerCase().includes(q)))
+    .map((p) => ({ name: p.name, id: fmtMobile(p.mobile), tag: 'OPEN', dept: p.center || '—', label: 'Jatha Satsang Center', detail: p.center || '—', status: 'OPEN SEWADAR' }));
+}
 
-// What the user is searching for in the open tab ('' when not searching).
+// Jathas (placeholder data). Name = Jathedar-Area-Year. Search matches the jatha name, area or Jathedar.
+const JATHAS = [
+  { id: 'pimpri', name: 'Raje-Pimpri-2026', area: 'Pimpri', count: 25, jathedar: 'Rajendra Pawar', jathedarMobile: '98220 45110' },
+  { id: 'pune', name: 'Vinod-PuneCamp-2026', area: 'Pune Camp', count: 18, jathedar: 'Vinod Deshmukh', jathedarMobile: '98230 11872' },
+  { id: 'nagpur', name: 'Prakash-Nagpur-2026', area: 'Nagpur', count: 22, jathedar: 'Prakash Wankhede', jathedarMobile: '98810 30455' },
+  { id: 'ahmedabad', name: 'Ramesh-Ahmedabad-2026', area: 'Ahmedabad', count: 30, jathedar: 'Ramesh Patel', jathedarMobile: '98250 66013' },
+  { id: 'nashik', name: 'Sanjay-Nashik-2026', area: 'Nashik', count: 16, jathedar: 'Sanjay Kale', jathedarMobile: '98900 21564' }
+];
+const FIRST_NAMES = ['Sunil', 'Anita', 'Mahesh', 'Kavita', 'Ganesh', 'Pooja', 'Dattatray', 'Sangeeta', 'Rohit', 'Meena', 'Vikas', 'Lata', 'Nitin', 'Shobha', 'Amol', 'Rekha', 'Sachin', 'Vaishali', 'Prakash', 'Jyoti', 'Ravi', 'Asha', 'Santosh', 'Priya', 'Deepak', 'Swati', 'Ajay', 'Neha', 'Kishor', 'Usha'];
+const LAST_NAMES = ['Jadhav', 'More', 'Shinde', 'Gaikwad', 'Kulkarni', 'Bhosale', 'Patil', 'Chavan', 'Joshi', 'Kamble', 'Deshpande', 'Salunkhe', 'Mane', 'Thorat', 'Kadam'];
+function jathaMembers(j) {
+  const seed = JATHAS.indexOf(j) * 5;
+  const names = [j.jathedar];
+  for (let i = 1; i < j.count; i++) names.push(FIRST_NAMES[(i * 7 + seed) % 30] + ' ' + LAST_NAMES[(i * 4 + seed) % 15]);
+  return names.sort((a, b) => a.localeCompare(b));   // alphabetical; the jathedar is tagged wherever they fall
+}
+const selectedJatha = () => (S.tab === 'open' && S.oMode === 'jatha' ? JATHAS.find((j) => j.id === S.jSel) : null);
+const isIndividual = () => S.tab === 'open' && S.oMode === 'individual';
+const isJathaMode = () => S.tab === 'open' && S.oMode === 'jatha';
+const isMarkedIn = (j, i) => !!S.jIn[j.id + ':' + i];
+// Every member can be ticked, even if already IN: marking them again changes nothing.
+function jathaCounts(j) {
+  const pending = jathaMembers(j).map((n, i) => i);
+  const picked = pending.filter((i) => S.jPick[i]);
+  return { pending, picked };
+}
+
+// What the user is searching for in a person search ('' when not searching).
 function searchTerm() {
-  if (S.tab === 'jatha') return S.jName.trim() || (S.jMobile.trim() && '+91 ' + S.jMobile.trim());
+  if (isJathaMode()) return '';
+  if (S.tab === 'open') return S.oName.trim();
   return S.q.trim();
 }
 
+const GAP = '<div class="section-gap" aria-hidden="true"></div>';
+const checkBox = (on) => `<span class="check${on ? ' on' : ''}">${ICONS.tick(14, '#fff', 3.5)}</span>`;
+
 function resultsHTML() {
-  const jatha = S.tab === 'jatha';
+  if (isJathaMode()) return jathaHTML();
   const term = searchTerm();
-  if (!term) {
-    return '<div class="section-gap" aria-hidden="true"></div>';
+  if (!term) return GAP;
+  const rows = currentResults();
+  const open = S.tab === 'open';
+  if (!rows.length) {
+    return `
+  <div class="no-result" role="status">
+    <span class="no-result-icon">${ICONS.searchOff}</span>
+    <h3>No Sewadar found</h3>
+    <p>No open sewadar matches "${esc(term)}". Check the name or number, or enroll them as a new Open Sewadar.</p>
+    <button class="btn btn-secondary" data-act="enrollFromSearch" style="height:50px;align-self:stretch">${ICONS.personPlus()} Enroll Open Sewadar</button>
+  </div>`;
   }
-  const rows = RESULTS[S.tab];
   return `
-  <div class="results-bar">${ICONS.search(16, '#5B6573')} ${rows.length} results for "${esc(term)}"</div>
+  <div class="results-bar">${ICONS.search(16, '#5B6573')} ${rows.length} ${rows.length === 1 ? 'result' : 'results'} for "${esc(term)}"</div>
   <div class="result-list">
     ${rows.map((r, i) => {
-      const open = S.open === i;
+      const isOpen = S.open === i;
       const mark = S.marks[S.tab + i];
       return `
     <div class="result">
-      <button class="result-head" data-act="toggleResult" data-arg="${i}" aria-expanded="${open}">
+      <button class="result-head" data-act="toggleResult" data-arg="${i}" aria-expanded="${isOpen}">
         <span style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">
-          <span class="result-name">${r.name}</span>
+          <span class="result-name">${esc(r.name)}</span>
           <span class="gr">${r.id}</span>
         </span>
         <span style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0">
-          <span class="tag${jatha ? ' tag-jatha' : ''}">${r.tag}</span>
-          <span style="font-size:14px;text-align:right">${r.dept}</span>
+          <span class="tag${open ? ' tag-open' : ''}">${r.tag}</span>
+          <span style="font-size:14px;text-align:right">${esc(r.dept)}</span>
         </span>
         <span class="chev">${ICONS.chevron}</span>
       </button>
-      ${open ? `
+      ${isOpen ? `
       <div class="result-body">
         <div style="display:flex;gap:16px">
           <div class="avatar" style="width:120px;height:150px">${ICONS.silhouette(100, 120)}</div>
           <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
             <span style="font-size:13px;color:var(--muted)">${r.label}</span>
-            <span style="font-size:16px;font-weight:500">${r.detail}</span>
+            <span style="font-size:16px;font-weight:500">${esc(r.detail)}</span>
             <span class="status-pill">${r.status}</span>
           </div>
         </div>
-        <label class="wnw"><input type="checkbox"> Watch and Ward Sewa</label>
+        ${open ? '' : '<label class="wnw"><input type="checkbox"> Watch and Ward Sewa</label>'}
         ${mark ? `<div class="marked" role="status">${ICONS.tick(16, '#2E7D32', 3)} Marked ${mark === 'out' ? 'OUT at 5:30 PM' : 'IN at 9:05 AM'}</div>` : ''}
         <div class="inout">
           <button class="btn btn-in" data-act="mark" data-arg="in">${ICONS.login} IN</button>
@@ -409,33 +510,105 @@ function resultsHTML() {
   </div>`;
 }
 
+// Open Sewadar → Jatha: jathedar search results, or the selected jatha's member list.
+function jathaHTML() {
+  const j = selectedJatha();
+  if (!j) {
+    const q = S.jq.trim().toLowerCase();
+    if (!q) return GAP;
+    const found = JATHAS.filter((x) => [x.name, x.area, x.jathedar].some((t) => t.toLowerCase().includes(q)));
+    if (!found.length) return `<p class="no-match">No jatha found for "${esc(S.jq.trim())}"</p>`;
+    return `
+    <div class="results-bar">${ICONS.search(16, '#5B6573')} ${found.length} ${found.length === 1 ? 'jatha' : 'jathas'} for "${esc(S.jq.trim())}"</div>
+    <div class="result-list">
+      ${found.map((x) => `
+      <button class="jatha-match" data-act="pickJatha" data-arg="${x.id}">
+        <span style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">
+          <span class="result-name">${x.name}</span>
+          <span style="font-size:14px">Jathedar: <b style="font-weight:600">${x.jathedar}</b></span>
+          <span class="area">${ICONS.pin} ${x.area}</span>
+        </span>
+        <span class="tag tag-open">${x.count} sewadars</span>
+        ${ICONS.chevronRight}
+      </button>`).join('')}
+    </div>`;
+  }
+  const names = jathaMembers(j);
+  const { pending, picked } = jathaCounts(j);
+  const allPicked = pending.length > 0 && picked.length === pending.length;
+  const lead = '<span class="lead-tag">JATHEDAR</span>';
+  return `
+  <div class="jatha-view">
+    ${S.jMsg ? `<div class="all-in" role="status">${ICONS.tick(18, '#2E7D32', 3)} ${S.jMsg} ${S.jMsg === 1 ? 'sewadar' : 'sewadars'} marked IN at 9:05 AM</div>` : ''}
+    <h3 style="margin:0;font-size:16px;font-weight:700">Jatha members (${j.count})</h3>
+    <ul class="member-list">
+      <li><button class="member select-all" role="checkbox" aria-checked="${allPicked}" data-act="toggleAll">${checkBox(allPicked)}<span class="member-name" style="font-weight:700">Select all (${j.count})</span></button></li>
+      ${names.map((name, i) => `
+      <li><button class="member${S.jPick[i] ? ' picked' : ''}" role="checkbox" aria-checked="${!!S.jPick[i]}" data-act="togglePick" data-arg="${i}">${checkBox(S.jPick[i])}<span class="member-name">${name}</span>${name === j.jathedar ? lead : ''}</button></li>`).join('')}
+    </ul>
+  </div>`;
+}
+
+function jathaFooter(j) {
+  const { picked } = jathaCounts(j);
+  return `
+  <footer class="footer jatha-bar">
+    <div aria-live="polite" style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0">
+      <span style="font-size:17px;font-weight:700">${picked.length} selected</span>
+      <span style="font-size:13px;color:var(--muted)">of ${j.count} sewadars</span>
+    </div>
+    <button class="btn btn-success" data-act="markPicked"${picked.length ? '' : ' disabled'} style="height:52px;padding:0 22px">${ICONS.login} Mark IN</button>
+  </footer>`;
+}
+
 function home() {
-  const jatha = S.tab === 'jatha';
+  const open = S.tab === 'open';
+  const ind = isIndividual();
+  const j = selectedJatha();
+  const openPanel = `
+      <div class="tab-panel" role="tabpanel" aria-label="Open Sewadar" style="gap:12px">
+        <div class="mode" role="radiogroup" aria-label="Mark attendance for">
+          <button role="radio" aria-checked="${ind}" data-act="mode" data-arg="individual">${ICONS.person} Individual</button>
+          <button role="radio" aria-checked="${!ind}" data-act="mode" data-arg="jatha">${ICONS.group} Jatha</button>
+        </div>
+        ${ind ? `
+        <div class="search-input">${ICONS.search(20, '#5B6573')}<input id="oName" type="search" aria-label="Name, mobile or Aadhaar number" placeholder="Name, mobile or Aadhaar number" value="${esc(S.oName)}"></div>`
+        : j ? `
+        <div class="jatha-chosen">
+          <div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0">
+            <span class="eyebrow">JATHA</span>
+            <span style="font-size:17px;font-weight:700">${j.name}</span>
+            <span style="font-size:14px">Jathedar: <b style="font-weight:600">${j.jathedar}</b></span>
+            <span style="font-size:14px;color:var(--text-2)">+91 ${j.jathedarMobile}</span>
+            <span class="area">${ICONS.pin} ${j.area} · ${j.count} sewadars</span>
+          </div>
+          <button class="btn-link" data-act="clearJatha">Change</button>
+        </div>` : `
+        <div class="search-input">${ICONS.search(20, '#5B6573')}<input id="jq" type="search" aria-label="Search by Jatha name, area or Jathedar" placeholder="Jatha name, area or Jathedar" value="${esc(S.jq)}"></div>`}
+      </div>`;
+  const regularPanel = `
+      <div class="tab-panel" role="tabpanel" aria-label="Regular Sewadar">
+        <input class="input" id="q" aria-label="First name or GR number" placeholder="First name  •  or GR number" value="${esc(S.q)}">
+        <input class="input" aria-label="Middle name (optional)" placeholder="Middle name (optional)">
+        <input class="input" aria-label="Last name (optional)" placeholder="Last name (optional)">
+      </div>`;
   return `
   <main class="scroll">
     <section class="home-card" aria-labelledby="secA">
       <div class="heading-row">${ICONS.check}<h2 id="secA">Mark Attendance</h2></div>
       <div class="tabs" role="tablist" aria-label="Sewadar type">
-        <button class="tab" role="tab" aria-selected="${!jatha}" data-act="tab" data-arg="regular">Regular Sewadar</button>
-        <button class="tab" role="tab" aria-selected="${jatha}" data-act="tab" data-arg="jatha">Jatha Sewadar</button>
+        <button class="tab" role="tab" aria-selected="${!open}" data-act="tab" data-arg="regular">Regular Sewadar</button>
+        <button class="tab" role="tab" aria-selected="${open}" data-act="tab" data-arg="open">Open Sewadar</button>
       </div>
-      ${jatha ? `
-      <div class="tab-panel" role="tabpanel" aria-label="Jatha Sewadar">
-        <input class="input" id="jName" aria-label="Full name" placeholder="Full name" autocomplete="name" value="${esc(S.jName)}">
-        <div class="phone-input"><span>+91</span><input id="jMobile" type="tel" inputmode="numeric" maxlength="10" aria-label="Mobile number" placeholder="Mobile number" value="${esc(S.jMobile)}"></div>
-      </div>` : `
-      <div class="tab-panel" role="tabpanel" aria-label="Regular Sewadar">
-        <input class="input" id="q" aria-label="First name or GR number" placeholder="First name  •  or GR number" value="${esc(S.q)}">
-        <input class="input" aria-label="Middle name (optional)" placeholder="Middle name (optional)">
-        <input class="input" aria-label="Last name (optional)" placeholder="Last name (optional)">
-      </div>`}
+      ${open ? openPanel : regularPanel}
     </section>
     <div id="results">${resultsHTML()}</div>
-    <section class="home-card" id="enroll" aria-labelledby="secB"${searchTerm() ? " hidden" : ""}>
+    <section class="home-card" id="enroll" aria-labelledby="secB"${ind && !searchTerm() ? '' : ' hidden'}>
       <div class="heading-row">${ICONS.personPlus()}<h2 id="secB">Enroll Open Sewadar</h2></div>
       <button class="btn btn-secondary" data-act="start" style="height:50px">${ICONS.arrow} Start Registration</button>
     </section>
-  </main>`;
+  </main>
+  ${j ? jathaFooter(j) : ''}`;
 }
 
 function step1() {
@@ -573,7 +746,7 @@ function review() {
       </div>
     </section>
   </div></main>
-  <footer class="footer"><button class="btn btn-success" data-act="go" data-arg="success">${ICONS.tick(20, '#fff')} Register Open Sewadar</button></footer>`;
+  <footer class="footer"><button class="btn btn-success" data-act="register">${ICONS.tick(20, '#fff')} Register Open Sewadar</button></footer>`;
 }
 
 function camera() {
@@ -676,8 +849,39 @@ const actions = {
   closeSheet: () => { S.sheet = null; },
   pick: () => { S[S.sheet] = true; S.sheet = null; },
   consent: () => { S.consent = !S.consent; },
-  markIn: () => { S.tab = 'regular'; S.q = S.f.first; S.open = null; actions.go('home'); },
+  markIn: () => { Object.assign(S, { tab: 'open', oMode: 'individual', oName: fullName(), open: null }); actions.go('home'); },
   tab: (t) => { S.tab = t; S.open = null; },
+  mode: (m) => { S.oMode = m; S.open = null; },
+  pickJatha: (id) => { Object.assign(S, { jSel: id, jPick: {}, jMsg: 0 }); },
+  clearJatha: () => { Object.assign(S, { jSel: null, jPick: {}, jMsg: 0 }); },
+  togglePick: (i) => { S.jPick[i] = !S.jPick[i]; },
+  toggleAll: () => {
+    const { pending, picked } = jathaCounts(selectedJatha());
+    const all = pending.length > 0 && picked.length === pending.length;
+    S.jPick = {};
+    if (!all) pending.forEach((i) => { S.jPick[i] = true; });
+  },
+  markPicked: () => {
+    const j = selectedJatha();
+    const { picked } = jathaCounts(j);
+    if (!picked.length) return;
+    picked.forEach((i) => { S.jIn[j.id + ':' + i] = true; });
+    Object.assign(S, { jPick: {}, jMsg: picked.length });
+  },
+  register: () => {
+    S.enrolled = { name: fullName(), mobile: (S.f.mobile || '').replace(/\D/g, ''), aadhaar: (S.f.aadhaar || '').replace(/\D/g, ''), center: S.f.jatha };
+    actions.go('success');
+  },
+  enrollFromSearch: () => {
+    // Carry what was searched into the form: a 12-digit number is an Aadhaar, other digits a mobile, else a name.
+    const q = S.oName.trim();
+    const digits = q.replace(/[\s-]/g, '');
+    let pre;
+    if (/^\d+$/.test(digits)) pre = digits.length === 12 ? { aadhaar: digits.replace(/(\d{4})(?=\d)/g, '$1 ') } : { mobile: digits.slice(0, 10) };
+    else { const parts = q.split(/\s+/).filter(Boolean); pre = { first: parts[0] || '', last: parts.slice(1).join(' ') }; }
+    S.f = Object.assign(blankForm(), pre);
+    actions.go('step1');
+  },
   toggleResult: (i) => { S.open = S.open === +i ? null : +i; },
   mark: (v) => { S.marks[S.tab + S.open] = v; },
   again: () => {
@@ -691,7 +895,7 @@ app.addEventListener('click', (e) => {
   if (!el || !app.contains(el)) return;
   const act = actions[el.dataset.act];
   if (!act) return;
-  const keepScroll = ['gender', 'tab', 'toggleResult', 'mark'].includes(el.dataset.act);
+  const keepScroll = ['gender', 'tab', 'mode', 'toggleResult', 'mark', 'togglePick', 'toggleAll', 'markPicked'].includes(el.dataset.act);
   const scroller = app.querySelector('.scroll');
   const top = scroller ? scroller.scrollTop : 0;
   act(el.dataset.arg);
@@ -702,12 +906,11 @@ app.addEventListener('click', (e) => {
 // Typing updates state without re-rendering, so the keyboard keeps focus.
 app.addEventListener('input', (e) => {
   const el = e.target;
-  if (el.id === 'q' || el.id === 'jName' || el.id === 'jMobile') {
-    if (el.id === 'jMobile') el.value = el.value.replace(/\D/g, '').slice(0, 10);
+  if (['q', 'oName', 'jq'].includes(el.id)) {
     S[el.id] = el.value;
     S.open = null;
     document.getElementById('results').innerHTML = resultsHTML();
-    document.getElementById('enroll').hidden = !!searchTerm();   // results replace the Enroll section
+    document.getElementById('enroll').hidden = !(isIndividual() && !searchTerm());   // results replace the Enroll section
     return;
   }
   const key = el.dataset.field;
